@@ -1,7 +1,7 @@
-// Firebase bağlantısı: Google ile giriş ve Firestore kaydı.
+// Firebase bağlantısı: kullanıcı adı ve şifreyle giriş ve Firestore kaydı.
 // Her öğretmenin verisi kendi hesabının altındadır: ogretmenler/{uid}/classes ve /grades
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, browserSessionPersistence, setPersistence, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -37,17 +37,27 @@ export function connect(ui) {
   });
 }
 
+// Firebase e-posta ister; kullanıcı adı bu ekle e-postaya çevrilir.
+// Hesap, Firebase Console > Authentication > Users bölümünden açılır. Şifre koda yazılmaz.
+const DOMAIN = "@notpaneli.example.com";
+export const userName = user => (user.email || "").replace(DOMAIN, "");
+
 // Hata varsa kullanıcıya gösterilecek metni döndürür.
-export async function signIn() {
+export async function signIn(name, password) {
+  name = name.trim();
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await setPersistence(auth, browserSessionPersistence); // sekme kapanınca oturum biter
+    await signInWithEmailAndPassword(auth, name.includes("@") ? name : name.toLowerCase() + DOMAIN, password);
   } catch (e) {
+    const wrong = "Kullanıcı adı veya şifre yanlış.";
     return {
-      "auth/popup-closed-by-user": "Giriş penceresi kapandı. Yeniden dene.",
-      "auth/cancelled-popup-request": "Giriş penceresi kapandı. Yeniden dene.",
-      "auth/popup-blocked": "Tarayıcı giriş penceresini engelledi. Açılır pencerelere izin ver.",
-      "auth/unauthorized-domain": "Bu adres Firebase'de izinli değil. Authentication > Settings > Authorized domains bölümüne " + location.hostname + " ekle.",
-      "auth/operation-not-allowed": "Google ile giriş kapalı. Firebase'de Authentication > Sign-in method bölümünden aç."
+      "auth/invalid-credential": wrong,
+      "auth/wrong-password": wrong,
+      "auth/user-not-found": wrong,
+      "auth/invalid-email": wrong,
+      "auth/too-many-requests": "Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.",
+      "auth/network-request-failed": "İnternet bağlantısı yok.",
+      "auth/operation-not-allowed": "Şifreyle giriş kapalı. Firebase'de Authentication > Sign-in method bölümünden Email/Password'ü aç."
     }[e.code] || "Giriş yapılamadı (" + (e.code || "bilinmeyen hata") + ").";
   }
 }

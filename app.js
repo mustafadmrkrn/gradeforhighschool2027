@@ -1,4 +1,4 @@
-import{connect,signIn,signOutNow}from'./store.js';
+import{connect,signIn,signOutNow,userName}from'./store.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const FP={k:'fp',n:'Fiziksel Programlama'};
 const CL=[{k:'9',id:'9-fen-a',n:'9-Fen A',cs:[{k:'mha',n:'Model Hava Araçları'},FP]},{k:'10',id:'10-fen-a',n:'10-Fen A',cs:[{k:'web',n:'Web Programlama'},FP]},{k:'11',id:'11-fen-a',n:'11-Fen A',cs:[{k:'em',n:'Endüstri ve Mühendislik'}]}];
@@ -186,10 +186,10 @@ function open(store){
   const n={};s.docs.forEach(d=>n[d.id]=d.data());G=n;
   if(!gReady){gReady=true;table()}else paint();if(roster)clearTimeout(slow)},err);
 }
-$('login').onclick=async()=>{$('login').disabled=true;const m=await signIn();if(m)$('gmsg').textContent=m;$('login').disabled=false};
+$('login').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;const m=await signIn($('user').value,$('pass').value);$('pass').value='';if(m){$('gmsg').textContent=m;$('pass').focus()}$('enter').disabled=false};
 $('logout').onclick=async()=>{if(Object.keys(pend).length){bad='Kaydedilmeyi bekleyen not var, birazdan yeniden dene.';status();return}await signOutNow();location.reload()};
 connect({
  noConfig(){$('gmsg').textContent='Firebase ayarı eksik. firebase-config.js dosyasına kendi projenin bilgilerini yapıştır; adımlar README dosyasında.'},
  out(){$('gmsg').textContent='Notlarını görmek için giriş yap.';$('login').hidden=false},
- in(user,store){$('mail').textContent=user.email||'';open(store)}
+ in(user,store){$('mail').textContent=userName(user);open(store)}
 });
