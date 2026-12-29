@@ -1,0 +1,8 @@
+# Öğrenci verisi repoya girmesin
+*.xlsx
+*.xls
+*.csv
+.firebase/
+.firebaserc
+node_modules/
+*.log

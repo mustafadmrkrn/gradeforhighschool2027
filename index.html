@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Öğretmen not paneli</title>
+<meta name="description" content="Sınıf sınıf öğretmen not defteri">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171b);--ink:light-dark(#16181d,#f1f2f4);--soft:light-dark(#5a5f69,#a9aeb8);--line:light-dark(#d9dbe0,#343841);--field:light-dark(#f3f4f6,#22252b);--low:light-dark(#c0122d,#ff8b93);
+--c9:light-dark(#83cbf3,#12496b);--c10:light-dark(#ff9d7c,#7c3420);--c11:light-dark(#ffd447,#665007);--c:var(--c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--ink);background:none;border-radius:8px;padding:0 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-c="9">
+<style>
+#gate{min-height:100vh;display:grid;place-content:center;justify-items:start;gap:14px;background:var(--c9);padding:24px}
+#gate h1{font-size:clamp(34px,7vw,56px)}#gate p{max-width:46ch;margin:0}
+#gate button{background:var(--ink);color:var(--bg);font-weight:500;min-height:52px;padding:0 24px}
+.who{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:14px;padding-top:8px}
+</style>
+<section id="gate"><h1>Öğretmen not paneli</h1><p id="gmsg" role="status">Açılıyor…</p><button id="login" hidden>Google ile giriş yap</button></section>
+<div id="app" hidden>
+<div class="in who"><span id="mail"></span><button id="logout">Çıkış yap</button></div>
+<style>
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px}
+nav button{border:0;border-radius:12px 12px 0 0;min-height:52px;padding:6px 12px;text-align:left;font-weight:500;line-height:1.2}
+nav button small{display:block;font-weight:400;font-size:13px}
+nav button[aria-pressed=true]{font-weight:700}
+nav button[aria-pressed=false]{margin-top:8px}
+nav [data-k="9"]{background:var(--c9)}nav [data-k="10"]{background:var(--c10)}nav [data-k="11"]{background:var(--c11)}
+[data-c="10"]{--c:var(--c10)}[data-c="11"]{--c:var(--c11)}
+header{background:var(--c)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding-block:22px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:6px 0 0}
+#pic{width:clamp(200px,27vw,320px);height:auto;display:block}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:18px 0 0;padding:0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dd{margin:0;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats dt{font-size:14px}
+@media(max-width:600px){#pic{display:none}.stats{gap:8px 22px}.stats dd{font-size:24px}nav button{padding:6px 8px}}
+</style>
+<div class="in"><nav id="tabs" aria-label="Sınıflar"></nav></div>
+<header><div class="in"><div>
+<h1 id="ttl">9-Fen A</h1><p id="sub"></p>
+<dl class="stats"><div><dt id="avgl">Sınıf ortalaması</dt><dd id="avg">–</dd></div><div><dt>Girilen not</dt><dd id="cnt">–</dd></div><div><dt>50’nin altında</dt><dd id="low">–</dd></div></dl>
+</div><svg id="pic" viewBox="0 0 320 180" aria-hidden="true"></svg></div></header>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-block:18px 12px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;max-width:100%}
+.seg button{border:0;border-radius:0;padding:4px 14px;line-height:1.2}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.seg button:focus-visible{outline-offset:-5px;outline-color:var(--c)}
+input[type=search],.edit input,.edit select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:0 12px;width:100%}
+#q{flex:1 1 170px;width:auto;max-width:280px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--ink)}
+#st{min-height:24px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+#st.bad{color:var(--low);font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+thead th{font-weight:500;font-size:14px;line-height:1.2;vertical-align:bottom;border-bottom:2px solid var(--ink)}
+thead .grp{border-bottom:0;font-weight:700;padding-top:10px}
+.name{text-align:left;font-weight:400;position:sticky;left:0;background:var(--bg);padding-left:0;line-height:1.25;width:34%}
+.name i{font-style:normal;color:var(--soft);display:inline-block;width:2.6em;font-size:14px}
+tbody tr:focus-within,tbody tr:focus-within .name{background:var(--field)}
+td input{width:100%;max-width:84px;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:0 2px}
+tr:focus-within td input{background:var(--bg)}
+td input:focus{border-color:var(--ink);outline:3px solid var(--c);outline-offset:0}
+td input.low{color:var(--low);font-weight:700}
+td input[aria-invalid=true]{border:2.5px solid var(--low);text-decoration:line-through}
+.a{font-weight:700;min-width:52px}.a.part{font-weight:400;color:var(--soft)}.a.low{color:var(--low)}
+tfoot td,tfoot th{border-bottom:0;font-weight:700;background:var(--bg)}
+.full table{min-width:820px}.full .name{width:210px}
+.note{color:var(--soft);font-size:14px;max-width:70ch}
+#msg{padding:32px 0;font-size:18px}
+@media(max-width:600px){.name i{display:block;font-size:13px;width:auto}th,td{padding:5px 3px}td input{padding:0}.a{min-width:44px}thead th{font-size:13px}.name{font-size:14px;width:36%}.full .name{width:120px}#q{max-width:none}}
+</style>
+<main class="in">
+<div class="bar"><div class="seg" id="crs" role="group" aria-label="Ders"></div><div class="seg" id="trm" role="group" aria-label="Dönem"></div>
+<input type="search" id="q" placeholder="Öğrenci ara" aria-label="Öğrenci ara"><label class="chk"><input type="checkbox" id="miss">Eksik notu olanlar</label></div>
+<div class="bar" style="padding-top:0"><button id="undo" disabled>Geri al</button><button id="xls" hidden>Excel indir</button><div id="st" role="status"></div></div>
+<p id="msg">Öğrenciler yükleniyor…</p>
+<div class="scroll" id="wrap" hidden><table id="t"></table></div>
+<p class="note">Notu yazman yeterli, kendiliğinden kaydedilir. Enter ve ok tuşlarıyla alt satıra geçebilir, Excel’den kopyaladığın not sütununu bir kutuya yapıştırabilirsin. Dönem ortalaması iki yazılı ve sözlünün aritmetik ortalamasıdır; eksik not varken soluk görünür. Yıl sonu, iki dönemin ortalamasıdır.</p>
+<style>
+.edit{border-top:2px solid var(--ink);margin:28px 0 48px}
+.edit summary{padding:14px 0;font-weight:500;cursor:pointer;min-height:44px}
+.edit form{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr) auto;gap:8px;max-width:640px;margin-bottom:12px;align-items:end}
+#rem{grid-template-columns:minmax(0,1fr) auto}
+.edit label{font-size:14px}
+.imp{margin-bottom:20px;max-width:640px}.imp label{display:block}.imp input{padding:9px 12px}#prev{padding:12px 0}#ptxt{margin:0 0 10px;white-space:pre-line}
+</style>
+<details class="edit"><summary>Sınıf listesini düzenle</summary>
+<div class="imp"><label for="file">Okul listesini veya indirdiğin not çizelgesini Excel’den yükle</label><input type="file" id="file" accept=".xlsx,.xls"><div id="prev" hidden><p id="ptxt"></p><button id="pyes">Yükle</button> <button id="pno">Vazgeç</button></div></div>
+<form id="add"><label>No<input id="ano" inputmode="numeric" autocomplete="off" required></label><label>Ad soyad<input id="aname" autocomplete="off" required></label><button>Ekle</button></form>
+<form id="rem"><label>Listeden çıkarılacak öğrenci<select id="rsel"></select></label><button>Çıkar</button></form>
+<p class="note">Çıkarılan öğrencinin notları silinmez; aynı numarayla yeniden eklersen geri gelir.</p></details>
+</main>
+</div>
+<script type="module" src="app.js"></script></body></html>
